@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Path Explorer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #dbeafe 0%, #faf5ff 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .header p {
+            font-size: 1.125rem;
+            color: #6b7280;
+            max-width: 768px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .career-path {
+            margin-bottom: 48px;
+        }
+
+        .path-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .path-icon {
+            padding: 12px;
+            border-radius: 8px;
+            margin-right: 16px;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .path-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .path-nodes {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+        }
+
+        .node {
+            min-width: 192px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .node:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .node-level {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.875rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .node-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .node-experience {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .node-salary {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #374151;
+            margin-top: 4px;
+        }
+
+        .arrow {
+            color: #9ca3af;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        /* Color classes */
+        .bg-blue-500 { background-color: #3b82f6; }
+        .bg-green-500 { background-color: #10b981; }
+        .bg-purple-500 { background-color: #8b5cf6; }
+        .bg-orange-500 { background-color: #f97316; }
+        .bg-red-500 { background-color: #ef4444; }
+
+        .blue-theme {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .blue-theme:hover {
+            background-color: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.6);
+        }
+
+        .green-theme {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .green-theme:hover {
+            background-color: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.6);
+        }
+
+        .purple-theme {
+            background-color: rgba(139, 92, 246, 0.1);
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+        .purple-theme:hover {
+            background-color: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.6);
+        }
+
+        .orange-theme {
+            background-color: rgba(249, 115, 22, 0.1);
+            border-color: rgba(249, 115, 22, 0.3);
+        }
+        .orange-theme:hover {
+            background-color: rgba(249, 115, 22, 0.2);
+            border-color: rgba(249, 115, 22, 0.6);
+        }
+
+        .red-theme {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .red-theme:hover {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+
+        /* Side Panel */
+        .side-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 384px;
+            background: white;
+            box-shadow: -10px 0 25px -3px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 50;
+            overflow-y: auto;
+        }
+
+        .side-panel.open {
+            transform: translateX(0);
+        }
+
+        .panel-content {
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 4px;
+            margin-left: auto;
+        }
+
+        .close-btn:hover {
+            color: #374151;
+        }
+
+        .panel-section {
+            margin-bottom: 24px;
+        }
+
+        .path-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .job-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .job-badges {
+            display: flex;
+            gap: 16px;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 16px;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 9999px;
+        }
+
+        .badge-blue {
+            background-color: #dbeafe;
+        }
+
+        .badge-green {
+            background-color: #d1fae5;
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .skills-list, .steps-list {
+            list-style: none;
+        }
+
+        .skill-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .skill-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #3b82f6;
+            border-radius: 50%;
+        }
+
+        .skill-text {
+            color: #374151;
+            font-size: 0.875rem;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .step-arrow {
+            color: #10b981;
+            font-size: 1rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            color: #374151;
+            font-size: 0.875rem;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 768px) {
+            .side-panel {
+                width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .path-nodes {
+                gap: 8px;
+            }
+            
+            .node {
+                min-width: 160px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Career Path Explorer</h1>
+            <p>Explore different career trajectories and discover the skills, experience, and next steps needed at each stage. Click on any node to learn more about that career stage.</p>
+        </div>
+
+        <div id="career-paths"></div>
+    </div>
+
+    <!-- Side Panel -->
+    <div id="side-panel" class="side-panel">
+        <div class="panel-content">
+            <div class="panel-header">
+                <h2 class="panel-title">Career Details</h2>
+                <button class="close-btn" onclick="closeSidePanel()">&times;</button>
+            </div>
+            <div id="panel-body"></div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay" class="overlay" onclick="closeSidePanel()"></div>
+
+    <script>
+        const careerPaths = {
+            softwareDev: {
+                id: 'softwareDev',
+                title: 'Software Development',
+                icon: 'fas fa-code',
+                color: 'bg-blue-500',
+                theme: 'blue-theme',
+                nodes: [
+                    {
+                        id: 'junior-dev',
+                        title: 'Junior Developer',
+                        level: 1,
+                        description: 'Entry-level position focusing on learning programming fundamentals and working on simple features.',
+                        skills: ['Basic programming (Python/JavaScript/Java)', 'Version control (Git)', 'Problem-solving', 'Debugging'],
+                        nextSteps: ['Build personal projects', 'Learn frameworks', 'Practice coding challenges', 'Seek mentorship'],
+                        salary: '$50k - $70k',
+                        experience: '0-2 years'
+                    },
+                    {
+                        id: 'mid-dev',
+                        title: 'Mid-Level Developer',
+                        level: 2,
+                        description: 'Experienced developer who can work independently on complex features and mentor junior developers.',
+                        skills: ['Advanced programming', 'System design basics', 'Database management', 'Testing frameworks'],
+                        nextSteps: ['Lead small projects', 'Learn architecture patterns', 'Improve soft skills', 'Specialize in domain'],
+                        salary: '$70k - $100k',
+                        experience: '2-5 years'
+                    },
+                    {
+                        id: 'senior-dev',
+                        title: 'Senior Developer',
+                        level: 3,
+                        description: 'Technical leader who designs systems, mentors team members, and makes architectural decisions.',
+                        skills: ['System architecture', 'Leadership', 'Code review', 'Performance optimization'],
+                        nextSteps: ['Consider management track', 'Become tech lead', 'Contribute to open source', 'Speak at conferences'],
+                        salary: '$100k - $150k',
+                        experience: '5-8 years'
+                    },
+                    {
+                        id: 'tech-lead',
+                        title: 'Tech Lead / Architect',
+                        level: 4,
+                        description: 'Strategic technical role focusing on high-level system design and technical direction.',
+                        skills: ['Enterprise architecture', 'Team leadership', 'Strategic thinking', 'Cross-team collaboration'],
+                        nextSteps: ['Engineering management', 'Principal engineer', 'CTO track', 'Consulting'],
+                        salary: '$150k - $200k+',
+                        experience: '8+ years'
+                    }
+                ]
+            },
+            dataAnalytics: {
+                id: 'dataAnalytics',
+                title: 'Data Analytics',
+                icon: 'fas fa-chart-bar',
+                color: 'bg-green-500',
+                theme: 'green-theme',
+                nodes: [
+                    {
+                        id: 'data-analyst',
+                        title: 'Data Analyst',
+                        level: 1,
+                        description: 'Collect, process, and analyze data to help organizations make informed business decisions.',
+                        skills: ['SQL', 'Excel/Google Sheets', 'Data visualization (Tableau/Power BI)', 'Statistics basics'],
+                        nextSteps: ['Learn Python/R', 'Master advanced SQL', 'Build portfolio projects', 'Understand business domain'],
+                        salary: '$45k - $65k',
+                        experience: '0-2 years'
+                    },
+                    {
+                        id: 'senior-analyst',
+                        title: 'Senior Data Analyst',
+                        level: 2,
+                        description: 'Lead complex analytical projects and provide strategic insights to stakeholders.',
+                        skills: ['Advanced analytics', 'Python/R programming', 'Machine learning basics', 'Business acumen'],
+                        nextSteps: ['Specialize in ML', 'Learn cloud platforms', 'Develop leadership skills', 'Consider data science'],
+                        salary: '$65k - $90k',
+                        experience: '2-5 years'
+                    },
+                    {
+                        id: 'data-scientist',
+                        title: 'Data Scientist',
+                        level: 3,
+                        description: 'Build predictive models and extract insights from complex datasets using advanced techniques.',
+                        skills: ['Machine learning', 'Statistical modeling', 'Deep learning', 'Big data technologies'],
+                        nextSteps: ['Specialize in AI/ML', 'Lead data teams', 'Research roles', 'Product management'],
+                        salary: '$90k - $130k',
+                        experience: '3-7 years'
+                    },
+                    {
+                        id: 'principal-ds',
+                        title: 'Principal Data Scientist',
+                        level: 4,
+                        description: 'Strategic data science leader driving organizational data strategy and innovation.',
+                        skills: ['Advanced ML/AI', 'Team leadership', 'Business strategy', 'Research & development'],
+                        nextSteps: ['Chief Data Officer', 'VP of Analytics', 'Startup founder', 'Academic research'],
+                        salary: '$130k - $180k+',
+                        experience: '7+ years'
+                    }
+                ]
+            },
+            design: {
+                id: 'design',
+                title: 'Design',
+                icon: 'fas fa-palette',
+                color: 'bg-purple-500',
+                theme: 'purple-theme',
+                nodes: [
+                    {
+                        id: 'junior-designer',
+                        title: 'Junior Designer',
+                        level: 1,
+                        description: 'Create visual designs and user interfaces under guidance of senior designers.',
+                        skills: ['Design tools (Figma/Sketch)', 'Typography', 'Color theory', 'Basic UX principles'],
+                        nextSteps: ['Build strong portfolio', 'Learn user research', 'Study design systems', 'Practice design thinking'],
+                        salary: '$40k - $60k',
+                        experience: '0-2 years'
+                    },
+                    {
+                        id: 'ux-designer',
+                        title: 'UX Designer',
+                        level: 2,
+                        description: 'Focus on user experience, conducting research and creating user-centered design solutions.',
+                        skills: ['User research', 'Wireframing', 'Prototyping', 'Usability testing'],
+                        nextSteps: ['Specialize in research', 'Learn front-end basics', 'Master design systems', 'Develop strategy skills'],
+                        salary: '$60k - $85k',
+                        experience: '2-4 years'
+                    },
+                    {
+                        id: 'senior-designer',
+                        title: 'Senior UX Designer',
+                        level: 3,
+                        description: 'Lead design projects, mentor junior designers, and shape product strategy.',
+                        skills: ['Advanced UX research', 'Design leadership', 'Strategic thinking', 'Cross-functional collaboration'],
+                        nextSteps: ['Design management', 'Product design lead', 'Design consultant', 'Start design agency'],
+                        salary: '$85k - $120k',
+                        experience: '4-7 years'
+                    },
+                    {
+                        id: 'design-director',
+                        title: 'Design Director',
+                        level: 4,
+                        description: 'Strategic design leadership role overseeing design teams and organizational design strategy.',
+                        skills: ['Team management', 'Design strategy', 'Business acumen', 'Executive communication'],
+                        nextSteps: ['VP of Design', 'Chief Design Officer', 'Design consultant', 'Venture partner'],
+                        salary: '$120k - $180k+',
+                        experience: '7+ years'
+                    }
+                ]
+            },
+            marketing: {
+                id: 'marketing',
+                title: 'Digital Marketing',
+                icon: 'fas fa-bullhorn',
+                color: 'bg-orange-500',
+                theme: 'orange-theme',
+                nodes: [
+                    {
+                        id: 'marketing-coord',
+                        title: 'Marketing Coordinator',
+                        level: 1,
+                        description: 'Support marketing campaigns and help execute marketing strategies across various channels.',
+                        skills: ['Social media management', 'Content creation', 'Email marketing', 'Analytics basics'],
+                        nextSteps: ['Learn paid advertising', 'Specialize in channel', 'Build campaign portfolio', 'Study consumer behavior'],
+                        salary: '$35k - $50k',
+                        experience: '0-2 years'
+                    },
+                    {
+                        id: 'marketing-specialist',
+                        title: 'Marketing Specialist',
+                        level: 2,
+                        description: 'Develop and execute marketing campaigns with focus on specific channels or audiences.',
+                        skills: ['PPC advertising', 'SEO/SEM', 'Marketing automation', 'A/B testing'],
+                        nextSteps: ['Lead generation focus', 'Brand strategy', 'Growth marketing', 'Marketing analytics'],
+                        salary: '$50k - $70k',
+                        experience: '2-4 years'
+                    },
+                    {
+                        id: 'marketing-manager',
+                        title: 'Marketing Manager',
+                        level: 3,
+                        description: 'Lead marketing teams and develop comprehensive marketing strategies for products or segments.',
+                        skills: ['Team leadership', 'Strategy development', 'Budget management', 'Cross-channel campaigns'],
+                        nextSteps: ['Senior management', 'Product marketing', 'Growth leadership', 'Marketing consultant'],
+                        salary: '$70k - $100k',
+                        experience: '4-7 years'
+                    },
+                    {
+                        id: 'marketing-director',
+                        title: 'Marketing Director',
+                        level: 4,
+                        description: 'Strategic marketing leadership driving overall marketing vision and organizational growth.',
+                        skills: ['Strategic planning', 'Executive leadership', 'P&L management', 'Market research'],
+                        nextSteps: ['VP Marketing', 'CMO', 'General management', 'Marketing agency founder'],
+                        salary: '$100k - $150k+',
+                        experience: '7+ years'
+                    }
+                ]
+            },
+            cybersecurity: {
+                id: 'cybersecurity',
+                title: 'Cybersecurity',
+                icon: 'fas fa-shield-alt',
+                color: 'bg-red-500',
+                theme: 'red-theme',
+                nodes: [
+                    {
+                        id: 'security-analyst',
+                        title: 'Security Analyst',
+                        level: 1,
+                        description: 'Monitor security systems, investigate incidents, and implement basic security measures.',
+                        skills: ['Network security basics', 'Incident response', 'Security tools (SIEM)', 'Risk assessment'],
+                        nextSteps: ['Get security certifications', 'Specialize in domain', 'Learn ethical hacking', 'Study compliance'],
+                        salary: '$50k - $70k',
+                        experience: '0-2 years'
+                    },
+                    {
+                        id: 'security-engineer',
+                        title: 'Security Engineer',
+                        level: 2,
+                        description: 'Design and implement security systems and processes to protect organizational assets.',
+                        skills: ['Security architecture', 'Penetration testing', 'Cloud security', 'Automation scripting'],
+                        nextSteps: ['Security specialization', 'Team leadership', 'Consulting', 'Advanced certifications'],
+                        salary: '$70k - $100k',
+                        experience: '2-5 years'
+                    },
+                    {
+                        id: 'senior-security',
+                        title: 'Senior Security Engineer',
+                        level: 3,
+                        description: 'Lead security initiatives and develop comprehensive security strategies for organizations.',
+                        skills: ['Advanced threat analysis', 'Security program management', 'Team leadership', 'Executive reporting'],
+                        nextSteps: ['Security management', 'CISO track', 'Security consultant', 'Red team lead'],
+                        salary: '$100k - $140k',
+                        experience: '5-8 years'
+                    },
+                    {
+                        id: 'ciso',
+                        title: 'CISO / Security Director',
+                        level: 4,
+                        description: 'Executive-level security leadership responsible for organizational security strategy and governance.',
+                        skills: ['Executive leadership', 'Risk management', 'Compliance', 'Strategic planning'],
+                        nextSteps: ['C-suite roles', 'Board advisory', 'Security consulting', 'Venture partner'],
+                        salary: '$140k - $250k+',
+                        experience: '8+ years'
+                    }
+                ]
+            }
+        };
+
+        let selectedNode = null;
+
+        function renderCareerPaths() {
+            const container = document.getElementById('career-paths');
+            container.innerHTML = '';
+
+            Object.values(careerPaths).forEach(path => {
+                const pathElement = document.createElement('div');
+                pathElement.className = 'career-path';
+                pathElement.innerHTML = `
+                    <div class="path-header">
+                        <div class="path-icon ${path.color}">
+                            <i class="${path.icon}"></i>
+                        </div>
+                        <h2 class="path-title">${path.title}</h2>
+                    </div>
+                    <div class="path-nodes">
+                        ${path.nodes.map((node, index) => `
+                            <div class="node ${path.theme}" onclick="openSidePanel('${path.id}', '${node.id}')">
+                                <div class="node-level ${path.color}">${node.level}</div>
+                                <h3 class="node-title">${node.title}</h3>
+                                <p class="node-experience">${node.experience}</p>
+                                <p class="node-salary">${node.salary}</p>
+                            </div>
+                            ${index < path.nodes.length - 1 ? '<i class="fas fa-chevron-right arrow"></i>' : ''}
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(pathElement);
+            });
+        }
+
+        function openSidePanel(pathId, nodeId) {
+            const path = careerPaths[pathId];
+            const node = path.nodes.find(n => n.id === nodeId);
+            selectedNode = { ...node, pathId, pathTitle: path.title };
+
+            const panelBody = document.getElementById('panel-body');
+            panelBody.innerHTML = `
+                <div class="panel-section">
+                    <div class="path-label">${selectedNode.pathTitle}</div>
+                    <h3 class="job-title">${selectedNode.title}</h3>
+                    <div class="job-badges">
+                        <span class="badge badge-blue">${selectedNode.experience}</span>
+                        <span class="badge badge-green">${selectedNode.salary}</span>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h4 class="section-title">Description</h4>
+                    <p class="description">${selectedNode.description}</p>
+                </div>
+
+                <div class="panel-section">
+                    <h4 class="section-title">Required Skills</h4>
+                    <ul class="skills-list">
+                        ${selectedNode.skills.map(skill => `
+                            <li class="skill-item">
+                                <div class="skill-dot"></div>
+                                <span class="skill-text">${skill}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <div class="panel-section">
+                    <h4 class="section-title">Next Steps</h4>
+                    <ul class="steps-list">
+                        ${selectedNode.nextSteps.map(step => `
+                            <li class="step-item">
+                                <i class="fas fa-chevron-right step-arrow"></i>
+                                <span class="step-text">${step}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('side-panel').classList.add('open');
+            document.getElementById('overlay').classList.add('show');
+        }
+
+        function closeSidePanel() {
+            document.getElementById('side-panel').classList.remove('open');
+            document.getElementById('overlay').classList.remove('show');
+            selectedNode = null;
+        }
+
+        // Initialize the app
+        renderCareerPaths();
+    </script>
+</body>
+</html>

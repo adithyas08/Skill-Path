@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Career Roadmap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .career-selector {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .career-selector h2 {
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+
+        .career-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .career-option {
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .career-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+
+        .career-option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .career-option h3 {
+            margin-bottom: 10px;
+        }
+
+        .career-option p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .roadmap-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .roadmap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .roadmap-title h2 {
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+
+        .progress-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 10px 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .checkpoints {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .checkpoint {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .checkpoint.completed {
+            border-color: #48bb78;
+            background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+        }
+
+        .checkpoint.in-progress {
+            border-color: #ed8936;
+            background: linear-gradient(135deg, #fffaf0 0%, #fbd38d 100%);
+        }
+
+        .checkpoint-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .checkpoint-title {
+            flex: 1;
+        }
+
+        .checkpoint-title h3 {
+            margin-bottom: 5px;
+            color: #2d3748;
+        }
+
+        .checkpoint-title p {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .checkpoint-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-not-started {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        .status-in-progress {
+            background: #fef5e7;
+            color: #c05621;
+            border: 1px solid #fbd38d;
+        }
+
+        .status-completed {
+            background: #f0fff4;
+            color: #276749;
+            border: 1px solid #9ae6b4;
+        }
+
+        .deadline {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .deadline.overdue {
+            color: #e53e3e;
+            font-weight: 500;
+        }
+
+        .status-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .status-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-start {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-complete {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #a0aec0;
+            color: white;
+        }
+
+        .status-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .career-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .roadmap-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .progress-stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+            
+            .checkpoint-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .checkpoint-actions {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>My Career Roadmap</h1>
+            <p>Choose your path and track your progress towards your dream career</p>
+        </div>
+
+        <div class="career-selector">
+            <h2>Choose Your Career Goal</h2>
+            <div class="career-grid" id="careerGrid">
+                <!-- Career options will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="roadmap-container" id="roadmapContainer">
+            <div class="roadmap-header">
+                <div class="roadmap-title">
+                    <h2 id="selectedCareerTitle">Your Roadmap</h2>
+                    <p id="selectedCareerDescription"></p>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat">
+                        <div class="stat-number" id="completedCount">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="inProgressCount">0</div>
+                        <div class="stat-label">In Progress</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="totalCount">0</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="checkpoints" id="checkpointsList">
+                <!-- Checkpoints will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+            <h3>Select a career path to view your roadmap</h3>
+            <p>Choose from the options above to get started on your journey</p>
+        </div>
+    </div>
+
+    <script>
+        // Career paths with their roadmaps
+        const careerPaths = {
+            'data-scientist': {
+                title: 'Data Scientist',
+                description: 'Master data analysis, machine learning, and statistical modeling',
+                checkpoints: [
+                    {
+                        id: 'ds1',
+                        title: 'Learn Python Programming',
+                        description: 'Master Python basics, data structures, and control flow',
+                        status: 'not-started',
+                        deadline: '2025-10-15'
+                    },
+                    {
+                        id: 'ds2',
+                        title: 'Statistics & Mathematics',
+                        description: 'Understand descriptive statistics, probability, and linear algebra',
+                        status: 'not-started',
+                        deadline: '2025-11-01'
+                    },
+                    {
+                        id: 'ds3',
+                        title: 'Data Manipulation with Pandas',
+                        description: 'Learn to clean, transform, and analyze data using Pandas',
+                        status: 'not-started',
+                        deadline: '2025-11-15'
+                    },
+                    {
+                        id: 'ds4',
+                        title: 'Data Visualization',
+                        description: 'Create compelling visualizations with Matplotlib and Seaborn',
+                        status: 'not-started',
+                        deadline: '2025-12-01'
+                    },
+                    {
+                        id: 'ds5',
+                        title: 'Machine Learning Basics',
+                        description: 'Understand supervised and unsupervised learning algorithms',
+                        status: 'not-started',
+                        deadline: '2025-12-20'
+                    },
+                    {
+                        id: 'ds6',
+                        title: 'Complete Portfolio Project',
+                        description: 'Build an end-to-end data science project showcasing your skills',
+                        status: 'not-started',
+                        deadline: '2026-01-15'
+                    }
+                ]
+            },
+            'web-developer': {
+                title: 'Web Developer',
+                description: 'Build modern, responsive websites and web applications',
+                checkpoints: [
+                    {
+                        id: 'wd1',
+                        title: 'HTML & CSS Fundamentals',
+                        description: 'Master semantic HTML and responsive CSS layouts',
+                        status: 'not-started',
+                        deadline: '2025-10-01'
+                    },
+                    {
+                        id: 'wd2',
+                        title: 'JavaScript Programming',
+                        description: 'Learn JavaScript ES6+, DOM manipulation, and async programming',
+                        status: 'not-started',
+                        deadline: '2025-10-20'
+                    },
+                    {
+                        id: 'wd3',
+                        title: 'Version Control with Git',
+                        description: 'Master Git workflows and collaborative development',
+                        status: 'not-started',
+                        deadline: '2025-11-01'
+                    },
+                    {
+                        id: 'wd4',
+                        title: 'Frontend Framework (React)',
+                        description: 'Build interactive UIs with React and component-based architecture',
+                        status: 'not-started',
+                        deadline: '2025-11-25'
+                    },
+                    {
+                        id: 'wd5',
+                        title: 'Backend Development (Node.js)',
+                        description: 'Create APIs and server-side applications with Node.js',
+                        status: 'not-started',
+                        deadline: '2025-12-15'
+                    },
+                    {
+                        id: 'wd6',
+                        title: 'Database Management',
+                        description: 'Work with SQL databases and data modeling',
+                        status: 'not-started',
+                        deadline: '2026-01-01'
+                    },
+                    {
+                        id: 'wd7',
+                        title: 'Deploy Full-Stack Application',
+                        description: 'Build and deploy a complete web application',
+                        status: 'not-started',
+                        deadline: '2026-01-20'
+                    }
+                ]
+            },
+            'product-manager': {
+                title: 'Product Manager',
+                description: 'Lead product strategy, development, and market success',
+                checkpoints: [
+                    {
+                        id: 'pm1',
+                        title: 'Product Management Fundamentals',
+                        description: 'Understand product lifecycle, strategy, and market analysis',
+                        status: 'not-started',
+                        deadline: '2025-10-10'
+                    },
+                    {
+                        id: 'pm2',
+                        title: 'User Research & Analytics',
+                        description: 'Learn to conduct user interviews and analyze product metrics',
+                        status: 'not-started',
+                        deadline: '2025-10-25'
+                    },
+                    {
+                        id: 'pm3',
+                        title: 'Agile & Scrum Methodology',
+                        description: 'Master agile frameworks and sprint planning',
+                        status: 'not-started',
+                        deadline: '2025-11-10'
+                    },
+                    {
+                        id: 'pm4',
+                        title: 'Product Roadmap Planning',
+                        description: 'Create and maintain strategic product roadmaps',
+                        status: 'not-started',
+                        deadline: '2025-11-30'
+                    },
+                    {
+                        id: 'pm5',
+                        title: 'Stakeholder Management',
+                        description: 'Develop skills in communication and cross-team collaboration',
+                        status: 'not-started',
+                        deadline: '2025-12-15'
+                    },
+                    {
+                        id: 'pm6',
+                        title: 'Product Launch Case Study',
+                        description: 'Plan and execute a complete product launch strategy',
+                        status: 'not-started',
+                        deadline: '2026-01-10'
+                    }
+                ]
+            },
+            'cybersecurity': {
+                title: 'Cybersecurity Specialist',
+                description: 'Protect systems, networks, and data from digital threats',
+                checkpoints: [
+                    {
+                        id: 'cs1',
+                        title: 'Cybersecurity Fundamentals',
+                        description: 'Understand threat landscape, CIA triad, and security frameworks',
+                        status: 'not-started',
+                        deadline: '2025-10-05'
+                    },
+                    {
+                        id: 'cs2',
+                        title: 'Network Security',
+                        description: 'Learn firewalls, VPNs, intrusion detection systems',
+                        status: 'not-started',
+                        deadline: '2025-10-25'
+                    },
+                    {
+                        id: 'cs3',
+                        title: 'Operating System Security',
+                        description: 'Secure Windows and Linux systems, access controls',
+                        status: 'not-started',
+                        deadline: '2025-11-15'
+                    },
+                    {
+                        id: 'cs4',
+                        title: 'Ethical Hacking & Penetration Testing',
+                        description: 'Learn penetration testing methodologies and tools',
+                        status: 'not-started',
+                        deadline: '2025-12-05'
+                    },
+                    {
+                        id: 'cs5',
+                        title: 'Security Incident Response',
+                        description: 'Develop skills in incident handling and forensics',
+                        status: 'not-started',
+                        deadline: '2025-12-25'
+                    },
+                    {
+                        id: 'cs6',
+                        title: 'Obtain Security Certification',
+                        description: 'Pass a recognized certification like CompTIA Security+ or CEH',
+                        status: 'not-started',
+                        deadline: '2026-01-20'
+                    }
+                ]
+            },
+            'ui-ux-designer': {
+                title: 'UI/UX Designer',
+                description: 'Create intuitive and engaging user experiences for digital products',
+                checkpoints: [
+                    {
+                        id: 'ux1',
+                        title: 'Design Fundamentals',
+                        description: 'Learn design principles, color theory, typography, and composition',
+                        status: 'not-started',
+                        deadline: '2025-10-12'
+                    },
+                    {
+                        id: 'ux2',
+                        title: 'User Research Methods',
+                        description: 'Master user interviews, surveys, personas, and user journey mapping',
+                        status: 'not-started',
+                        deadline: '2025-10-30'
+                    },
+                    {
+                        id: 'ux3',
+                        title: 'Wireframing & Prototyping',
+                        description: 'Create wireframes and interactive prototypes using tools like Figma',
+                        status: 'not-started',
+                        deadline: '2025-11-20'
+                    },
+                    {
+                        id: 'ux4',
+                        title: 'Visual Design & UI Systems',
+                        description: 'Design beautiful interfaces and create consistent design systems',
+                        status: 'not-started',
+                        deadline: '2025-12-10'
+                    },
+                    {
+                        id: 'ux5',
+                        title: 'Usability Testing',
+                        description: 'Plan and conduct usability tests to validate design decisions',
+                        status: 'not-started',
+                        deadline: '2025-12-30'
+                    },
+                    {
+                        id: 'ux6',
+                        title: 'Portfolio Development',
+                        description: 'Build a comprehensive design portfolio showcasing your projects',
+                        status: 'not-started',
+                        deadline: '2026-01-25'
+                    }
+                ]
+            }
+        };
+
+        let currentCareer = null;
+
+        // Initialize the application
+        function init() {
+            renderCareerOptions();
+            updateDisplay();
+        }
+
+        // Render career options
+        function renderCareerOptions() {
+            const careerGrid = document.getElementById('careerGrid');
+            careerGrid.innerHTML = '';
+
+            Object.keys(careerPaths).forEach(careerId => {
+                const career = careerPaths[careerId];
+                const careerOption = document.createElement('div');
+                careerOption.className = 'career-option';
+                careerOption.onclick = () => selectCareer(careerId);
+                
+                careerOption.innerHTML = `
+                    <h3>${career.title}</h3>
+                    <p>${career.description}</p>
+                `;
+                
+                careerGrid.appendChild(careerOption);
+            });
+        }
+
+        // Select a career path
+        function selectCareer(careerId) {
+            currentCareer = careerId;
+            
+            // Update visual selection
+            document.querySelectorAll('.career-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.target.closest('.career-option').classList.add('selected');
+            
+            updateDisplay();
+        }
+
+        // Update the display based on current state
+        function updateDisplay() {
+            const roadmapContainer = document.getElementById('roadmapContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (currentCareer) {
+                roadmapContainer.style.display = 'block';
+                emptyState.style.display = 'none';
+                renderRoadmap();
+                updateStats();
+            } else {
+                roadmapContainer.style.display = 'none';
+                emptyState.style.display = 'block';
+            }
+        }
+
+        // Render the roadmap for the selected career
+        function renderRoadmap() {
+            const career = careerPaths[currentCareer];
+            
+            // Update header
+            document.getElementById('selectedCareerTitle').textContent = career.title;
+            document.getElementById('selectedCareerDescription').textContent = career.description;
+            
+            // Render checkpoints
+            const checkpointsList = document.getElementById('checkpointsList');
+            checkpointsList.innerHTML = '';
+            
+            career.checkpoints.forEach(checkpoint => {
+                const checkpointElement = createCheckpointElement(checkpoint);
+                checkpointsList.appendChild(checkpointElement);
+            });
+        }
+
+        // Create a checkpoint element
+        function createCheckpointElement(checkpoint) {
+            const checkpointDiv = document.createElement('div');
+            checkpointDiv.className = `checkpoint ${checkpoint.status.replace('-', '-')}`;
+            checkpointDiv.id = `checkpoint-${checkpoint.id}`;
+
+            const isOverdue = checkpoint.deadline && new Date(checkpoint.deadline) < new Date() && checkpoint.status !== 'completed';
+
+            checkpointDiv.innerHTML = `
+                <div class="checkpoint-header">
+                    <div class="checkpoint-title">
+                        <h3>${checkpoint.title}</h3>
+                        <p>${checkpoint.description}</p>
+                    </div>
+                    <div class="checkpoint-actions">
+                        <span class="status-badge status-${checkpoint.status.replace('-', '-')}">${formatStatus(checkpoint.status)}</span>
+                        ${checkpoint.deadline ? `<div class="deadline ${isOverdue ? 'overdue' : ''}">Due: ${formatDate(checkpoint.deadline)}</div>` : ''}
+                        <div class="status-buttons">
+                            ${getStatusButtons(checkpoint)}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return checkpointDiv;
+        }
+
+        // Get appropriate status buttons for a checkpoint
+        function getStatusButtons(checkpoint) {
+            switch (checkpoint.status) {
+                case 'not-started':
+                    return `<button class="status-btn btn-start" onclick="updateCheckpointStatus('${checkpoint.id}', 'in-progress')">Start</button>`;
+                case 'in-progress':
+                    return `
+                        <button class="status-btn btn-complete" onclick="updateCheckpointStatus('${checkpoint.id}', 'completed')">Complete</button>
+                        <button class="status-btn btn-reset" onclick="updateCheckpointStatus('${checkpoint.id}', 'not-started')">Reset</button>
+                    `;
+                case 'completed':
+                    return `<button class="status-btn btn-reset" onclick="updateCheckpointStatus('${checkpoint.id}', 'not-started')">Reset</button>`;
+                default:
+                    return '';
+            }
+        }
+
+        // Update checkpoint status
+        function updateCheckpointStatus(checkpointId, newStatus) {
+            const career = careerPaths[currentCareer];
+            const checkpoint = career.checkpoints.find(cp => cp.id === checkpointId);
+            
+            if (checkpoint) {
+                checkpoint.status = newStatus;
+                renderRoadmap();
+                updateStats();
+            }
+        }
+
+        // Update progress statistics
+        function updateStats() {
+            const career = careerPaths[currentCareer];
+            const checkpoints = career.checkpoints;
+            
+            const completed = checkpoints.filter(cp => cp.status === 'completed').length;
+            const inProgress = checkpoints.filter(cp => cp.status === 'in-progress').length;
+            const total = checkpoints.length;
+            const progressPercentage = (completed / total) * 100;
+            
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('inProgressCount').textContent = inProgress;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('progressFill').style.width = `${progressPercentage}%`;
+        }
+
+        // Format status for display
+        function formatStatus(status) {
+            switch (status) {
+                case 'not-started':
+                    return 'Not Started';
+                case 'in-progress':
+                    return 'In Progress';
+                case 'completed':
+                    return 'Completed';
+                default:
+                    return status;
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+        }
+
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
